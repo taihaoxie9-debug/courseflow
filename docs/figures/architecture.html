@@ -1,0 +1,151 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1500px; height: 820px; overflow: hidden; background: #f6f8f4;
+    font-family: "Segoe UI", "Aptos", Arial, sans-serif; color: #12211f;
+  }
+  .canvas { position: relative; width: 1500px; height: 820px; padding: 34px 40px; }
+  .title { font-family: Georgia, "Times New Roman", serif; font-size: 30px; letter-spacing: -.6px; margin: 0 0 3px; color: #123c36; }
+  .sub { font-size: 12px; color: #6b7a75; margin: 0 0 26px; }
+  .legend { position: absolute; right: 40px; top: 45px; display: flex; gap: 18px; font-size: 10px; color: #6b7a75; }
+  .legend b { color: #0f766e; }
+  .columns { display: grid; grid-template-columns: 400px 420px 400px; gap: 50px; align-items: start; }
+  .panel { border: 1px solid #d8e1da; border-radius: 14px; background: #fff; box-shadow: 0 10px 28px rgba(16, 45, 38, .06); overflow: hidden; }
+  .panel-head { padding: 13px 16px 12px; background: #0b3d3a; color: #fff; }
+  .panel-head .kicker { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #8ecfc1; font-weight: 700; }
+  .panel-head h3 { margin: 3px 0 0; font-size: 16px; font-weight: 600; letter-spacing: -.2px; }
+  .panel-head p { margin: 3px 0 0; font-size: 10.5px; color: #b8d5cc; }
+  .panel-body { padding: 14px 16px 16px; display: grid; gap: 9px; }
+  .item { display: flex; gap: 9px; align-items: flex-start; padding: 8px 9px; border-radius: 7px; background: #f8faf7; border: 1px solid #edf1ec; }
+  .item .dot { width: 6px; height: 6px; border-radius: 50%; background: #0f766e; margin-top: 5px; flex: none; }
+  .item b { display: block; font-size: 10.5px; font-weight: 700; color: #1b332d; line-height: 1.25; }
+  .item span { display: block; font-size: 9.5px; color: #6b7a75; line-height: 1.35; margin-top: 1px; }
+  .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 9.5px; color: #0c5f56; }
+  .role-row { display: flex; gap: 5px; padding: 2px 0 1px; }
+  .role { font-size: 8.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 10px; background: #e7f3ef; color: #0b5d52; }
+  .role:nth-child(2) { background: #eef1fa; color: #334f7c; }
+  .role:nth-child(3) { background: #f8efe2; color: #83551a; }
+  .arrow-layer { position: absolute; left: 0; top: 0; width: 1500px; height: 820px; pointer-events: none; }
+  .link-label { font-size: 9px; fill: #4a6a60; font-weight: 600; letter-spacing: .03em; }
+  .flow-label { font-size: 10px; fill: #0f766e; font-weight: 700; letter-spacing: .02em; }
+  .band { position: absolute; left: 40px; right: 40px; bottom: 32px; height: 70px; border: 1px solid #d8e1da; border-radius: 12px; background: #fff; display: flex; align-items: center; padding: 0 22px; gap: 0; }
+  .flow { position: absolute; left: 40px; right: 40px; top: 540px; height: 148px; border: 1px solid #d8e1da; border-radius: 12px; background: #fff; padding: 15px 20px 16px; }
+  .flow-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .flow-head b { font-size: 12.5px; color: #123c36; }
+  .flow-head span { font-size: 10px; color: #7a8984; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; }
+  .step { position: relative; padding: 9px 10px; border-radius: 8px; background: #f8faf7; border: 1px solid #e9efe9; }
+  .step:not(:last-child)::after { content: "→"; position: absolute; right: -20px; top: 50%; transform: translateY(-50%); color: #8aa79c; font-size: 13px; }
+  .step .num { font-family: "Cascadia Code", Consolas, monospace; font-size: 9px; color: #0f766e; font-weight: 700; }
+  .step b { display: block; font-size: 10.5px; margin: 3px 0 1px; color: #1b332d; }
+  .step span { display: block; font-size: 8.8px; line-height: 1.35; color: #6b7a75; }
+  .step code { font-family: "Cascadia Code", Consolas, monospace; font-size: 8.4px; color: #0c5f56; }
+  .band .title2 { width: 215px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #6b7a75; font-weight: 700; line-height: 1.5; }
+  .band .title2 b { display: block; color: #123c36; font-size: 12px; letter-spacing: 0; text-transform: none; margin-top: 1px; }
+  .stat { flex: 1; border-left: 1px solid #e6ece6; padding-left: 20px; }
+  .stat b { display: block; font-family: Georgia, serif; font-size: 21px; font-weight: 500; color: #0f766e; letter-spacing: -.3px; }
+  .stat span { display: block; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #7a8984; margin-top: 1px; }
+  .badge { display: inline-block; font-size: 8px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; padding: 1px 5px; border-radius: 3px; background: #eaf5f1; color: #0b5d52; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <h1 class="title">CourseFlow system architecture</h1>
+  <p class="sub">A three-tier, dependency-light relational application: browser SPA → Python service → SQLite source of truth.</p>
+  <div class="legend"><span><b>────────</b> request / response</span><span><b>· · ·</b> session boundary</span></div>
+
+  <div class="columns">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="kicker">Tier 1 · presentation</div>
+        <h3>Browser SPA</h3>
+        <p>Vanilla ES2022 · zero build step</p>
+      </div>
+      <div class="panel-body">
+        <div class="item"><span class="dot"></span><div><b>Hash router &amp; role guards</b><span>#/dashboard · #/catalog · #/schedule · #/transcript</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Role-specific workspaces</b><span>Student planning · faculty rosters · registrar analytics</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Fetch wrapper + JSON contract</b><span>Same-origin cookies, typed payloads, toast feedback</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Design system</b><span>CSS custom properties, responsive grid, print stylesheet</span></div></div>
+        <div class="role-row"><span class="role">Student</span><span class="role">Faculty</span><span class="role">Registrar</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="kicker">Tier 2 · application</div>
+        <h3>Python service</h3>
+        <p>ThreadingHTTPServer · service layer</p>
+      </div>
+      <div class="panel-body">
+        <div class="item"><span class="dot"></span><div><b>HTTP router &amp; middleware</b><span><span class="mono">/api/*</span> · JSON errors · security headers · static SPA</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Domain service layer</b><span>Catalog, eligibility, registration, analytics, audit</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Registration transaction</b><span><span class="mono">BEGIN IMMEDIATE</span> · conditional counter update · FIFO promotion</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Identity</b><span>PBKDF2-HMAC-SHA256 · opaque session token · HttpOnly cookie</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>One connection per request</b><span>WAL · busy timeout · explicit rollback</span></div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div class="kicker">Tier 3 · data</div>
+        <h3>SQLite 3.53</h3>
+        <p>STRICT tables · WAL journal</p>
+      </div>
+      <div class="panel-body">
+        <div class="item"><span class="dot"></span><div><b>10 relational tables</b><span>Departments · users · terms · courses · prerequisites</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Offerings &amp; enrollment ledger</b><span>Meetings · enrollments · sessions · audit_events</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Engine-enforced integrity</b><span>PK · FK · UNIQUE · CHECK · capacity guard trigger</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Read models &amp; access paths</b><span><span class="mono">14 indexes</span> · 3 views · 4 triggers · partial/covering</span></div></div>
+        <div class="item"><span class="dot"></span><div><b>Append-only audit</b><span>Trigger-written JSON events · actor FK · indexed timeline</span></div></div>
+      </div>
+    </section>
+  </div>
+
+  <svg class="arrow-layer" viewBox="0 0 1500 820">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"></path>
+      </marker>
+      <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d9a90"></path>
+      </marker>
+    </defs>
+    <path d="M 440 255 L 488 255" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)"></path>
+    <path d="M 910 255 L 958 255" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)"></path>
+    <path d="M 488 280 L 440 280" stroke="#7d9a90" stroke-width="1.2" stroke-dasharray="4 4" fill="none" marker-end="url(#arrow2)"></path>
+    <path d="M 958 280 L 910 280" stroke="#7d9a90" stroke-width="1.2" stroke-dasharray="4 4" fill="none" marker-end="url(#arrow2)"></path>
+    <text class="flow-label" x="446" y="246" style="font-size:8px;">JSON</text>
+    <text class="flow-label" x="916" y="246" style="font-size:8px;">SQL</text>
+    <text class="flow-label" x="446" y="296" style="font-size:8px;fill:#7d9a90;">rows</text>
+    <text class="flow-label" x="916" y="296" style="font-size:8px;fill:#7d9a90;">rows</text>
+  </svg>
+
+  <div class="flow">
+    <div class="flow-head"><b>Registration write path</b><span>every state change is one serialisable transaction</span></div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><b>Request</b><span>session, role, <code>offering_id</code>, term window</span></div>
+      <div class="step"><span class="num">02</span><b>Lock</b><span><code>BEGIN IMMEDIATE</code> · busy timeout 15 s</span></div>
+      <div class="step"><span class="num">03</span><b>Eligibility</b><span>prerequisites · conflict · credit ceiling · duplicate</span></div>
+      <div class="step"><span class="num">04</span><b>Allocate</b><span>insert enrollment + <code>WHERE enrolled_count &lt; capacity</code></span></div>
+      <div class="step"><span class="num">05</span><b>Commit</b><span>counter update · audit trigger · seat response</span></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="title2">Reproducibility<b>Evidence carried by the build</b></div>
+    <div class="stat"><b>10,563</b><span>demo rows</span></div>
+    <div class="stat"><b>411,974</b><span>large benchmark rows</span></div>
+    <div class="stat"><b>9 / 9</b><span>automated tests passing</span></div>
+    <div class="stat"><b>640</b><span>concurrent seat attempts</span></div>
+    <div class="stat"><b>0</b><span>oversold rounds</span></div>
+  </div>
+</div>
+</body>
+</html>
+
+

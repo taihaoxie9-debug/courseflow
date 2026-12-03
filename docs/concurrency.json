@@ -1,0 +1,204 @@
+{
+  "generated_at": "2026-12-01T14:09:13.883106+00:00",
+  "database": "SQLite 3.53.1",
+  "protocol": "20 rounds x 32 concurrent threads for one seat; BEGIN IMMEDIATE + conditional counter update",
+  "rounds": 20,
+  "threads": 32,
+  "total_requests": 640,
+  "outcomes": {
+    "enrolled": 20,
+    "waitlisted": 620,
+    "errors": 0
+  },
+  "oversold_rounds": 0,
+  "promotion_failures": 0,
+  "latency_ms": {
+    "median": 366.81,
+    "p95": 1722.68,
+    "p99": 2534.59,
+    "max": 3224.51,
+    "mean": 575.22
+  },
+  "round_details": [
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    },
+    {
+      "enrolled": 1,
+      "waitlisted": 31,
+      "errors": [],
+      "counter": 1,
+      "ledger": 1,
+      "oversold": false,
+      "promotion_ok": true
+    }
+  ]
+}

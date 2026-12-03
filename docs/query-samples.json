@@ -1,0 +1,600 @@
+{
+  "Q1": {
+    "title": "Student weekly schedule",
+    "question": "Which sections is Maya Chen enrolled in for Spring 2027, and when do they meet?",
+    "sql": "SELECT c.code, c.title, m.day_of_week, m.start_minute, m.end_minute, m.building, m.room\nFROM enrollments e\nJOIN offerings o         ON o.id = e.offering_id\nJOIN courses c           ON c.id = o.course_id\nJOIN offering_meetings m ON m.offering_id = o.id\nWHERE e.student_id = ? AND e.status = 'enrolled' AND o.term_id = ?\nORDER BY m.day_of_week, m.start_minute",
+    "params": [
+      62,
+      4
+    ],
+    "row_count": 9,
+    "columns": [
+      "code",
+      "title",
+      "day_of_week",
+      "start_minute",
+      "end_minute",
+      "building",
+      "room"
+    ],
+    "rows": [
+      [
+        "CS 3410",
+        "Operating Systems",
+        1,
+        660,
+        710,
+        "Turing Building",
+        "110"
+      ],
+      [
+        "ENGL 2210",
+        "Technical Writing",
+        1,
+        930,
+        1005,
+        "Alder Library",
+        "012"
+      ],
+      [
+        "CS 3140",
+        "Database Systems",
+        2,
+        570,
+        645,
+        "Kepler Hall",
+        "204"
+      ],
+      [
+        "DS 3010",
+        "Applied Machine Learning",
+        2,
+        840,
+        915,
+        "Innovation Center",
+        "310"
+      ],
+      [
+        "CS 3410",
+        "Operating Systems",
+        3,
+        660,
+        710,
+        "Turing Building",
+        "110"
+      ],
+      [
+        "ENGL 2210",
+        "Technical Writing",
+        3,
+        930,
+        1005,
+        "Alder Library",
+        "012"
+      ],
+      [
+        "CS 3140",
+        "Database Systems",
+        4,
+        570,
+        645,
+        "Kepler Hall",
+        "204"
+      ],
+      [
+        "DS 3010",
+        "Applied Machine Learning",
+        4,
+        840,
+        915,
+        "Innovation Center",
+        "310"
+      ]
+    ]
+  },
+  "Q2": {
+    "title": "Department catalog page with live waitlist",
+    "question": "Which Computer Science sections are open, and how many students are waiting?",
+    "sql": "SELECT c.code, c.title, u.full_name AS instructor, o.section_no,\n       o.capacity, o.enrolled_count,\n       (SELECT COUNT(*) FROM enrollments e\n        WHERE e.offering_id = o.id AND e.status = 'waitlisted') AS waitlisted\nFROM offerings o\nJOIN courses c ON c.id = o.course_id\nJOIN users u   ON u.id = o.instructor_id\nWHERE o.term_id = ? AND o.status = 'open' AND c.department_id = ?\nORDER BY c.code, o.section_no\nLIMIT 20",
+    "params": [
+      4,
+      1
+    ],
+    "row_count": 15,
+    "columns": [
+      "code",
+      "title",
+      "instructor",
+      "section_no",
+      "capacity",
+      "enrolled_count",
+      "waitlisted"
+    ],
+    "rows": [
+      [
+        "CS 1010",
+        "Programming Foundations",
+        "Omar Haddad",
+        1,
+        46,
+        40,
+        0
+      ],
+      [
+        "CS 2140",
+        "Data Structures",
+        "Amara Okafor",
+        1,
+        58,
+        36,
+        0
+      ],
+      [
+        "CS 2210",
+        "Computer Organization",
+        "Anika Costa",
+        1,
+        42,
+        40,
+        0
+      ],
+      [
+        "CS 2310",
+        "Discrete Structures",
+        "Helen Park",
+        1,
+        55,
+        46,
+        0
+      ],
+      [
+        "CS 3140",
+        "Database Systems",
+        "Amara Okafor",
+        1,
+        42,
+        37,
+        0
+      ],
+      [
+        "CS 3140",
+        "Database Systems",
+        "Omar Haddad",
+        3,
+        46,
+        41,
+        0
+      ],
+      [
+        "CS 3410",
+        "Operating Systems",
+        "Daniel Novak",
+        2,
+        48,
+        43,
+        0
+      ],
+      [
+        "CS 3410",
+        "Operating Systems",
+        "Anika Costa",
+        3,
+        53,
+        48,
+        0
+      ],
+      [
+        "CS 3510",
+        "Algorithm Design",
+        "Helen Park",
+        1,
+        46,
+        40,
+        0
+      ],
+      [
+        "CS 4120",
+        "Computer Graphics",
+        "Omar Haddad",
+        2,
+        24,
+        24,
+        5
+      ],
+      [
+        "CS 4210",
+        "Distributed Systems",
+        "Daniel Novak",
+        1,
+        40,
+        35,
+        0
+      ],
+      [
+        "CS 4310",
+        "Software Engineering",
+        "Amara Okafor",
+        1,
+        38,
+        34,
+        0
+      ],
+      [
+        "CS 4410",
+        "Computer Networks",
+        "Ben Petrov",
+        1,
+        55,
+        41,
+        0
+      ],
+      [
+        "CS 4510",
+        "Artificial Intelligence",
+        "Marcus Bell",
+        1,
+        44,
+        39,
+        0
+      ],
+      [
+        "CS 4610",
+        "Cybersecurity",
+        "Amara Okafor",
+        1,
+        42,
+        39,
+        0
+      ]
+    ]
+  },
+  "Q3": {
+    "title": "Registration velocity by day",
+    "question": "How many enrollment requests arrived each day during the Spring 2027 window?",
+    "sql": "SELECT substr(e.requested_at, 1, 10) AS day, COUNT(*) AS requests\nFROM enrollments e\nJOIN offerings o ON o.id = e.offering_id\nWHERE o.term_id = ? AND e.requested_at >= ?\n  AND e.status IN ('enrolled', 'waitlisted')\nGROUP BY day ORDER BY day",
+    "params": [
+      4,
+      "2026-11-16"
+    ],
+    "row_count": 15,
+    "columns": [
+      "day",
+      "requests"
+    ],
+    "rows": [
+      [
+        "2026-11-16",
+        110
+      ],
+      [
+        "2026-11-17",
+        136
+      ],
+      [
+        "2026-11-18",
+        111
+      ],
+      [
+        "2026-11-19",
+        122
+      ],
+      [
+        "2026-11-20",
+        117
+      ],
+      [
+        "2026-11-21",
+        113
+      ],
+      [
+        "2026-11-22",
+        119
+      ],
+      [
+        "2026-11-23",
+        148
+      ],
+      [
+        "2026-11-24",
+        129
+      ],
+      [
+        "2026-11-25",
+        109
+      ]
+    ]
+  },
+  "Q4": {
+    "title": "Department demand and fill rate",
+    "question": "How many seats has each department filled, and how full is it?",
+    "sql": "SELECT d.code, d.name,\n       COUNT(*) AS sections, SUM(o.capacity) AS seats,\n       SUM(o.enrolled_count) AS enrolled,\n       ROUND(100.0 * SUM(o.enrolled_count) / SUM(o.capacity), 1) AS fill_pct\nFROM departments d\nJOIN courses c   ON c.department_id = d.id\nJOIN offerings o ON o.course_id = c.id\nWHERE o.term_id = ?\nGROUP BY d.id ORDER BY enrolled DESC",
+    "params": [
+      4
+    ],
+    "row_count": 8,
+    "columns": [
+      "code",
+      "name",
+      "sections",
+      "seats",
+      "enrolled",
+      "fill_pct"
+    ],
+    "rows": [
+      [
+        "CS",
+        "Computer Science",
+        15,
+        679,
+        583,
+        85.9
+      ],
+      [
+        "DS",
+        "Data Science",
+        7,
+        276,
+        239,
+        86.6
+      ],
+      [
+        "MATH",
+        "Mathematics",
+        6,
+        262,
+        218,
+        83.2
+      ],
+      [
+        "ECON",
+        "Economics",
+        5,
+        238,
+        191,
+        80.3
+      ],
+      [
+        "STAT",
+        "Statistics",
+        5,
+        206,
+        174,
+        84.5
+      ],
+      [
+        "BUSN",
+        "Business Administration",
+        5,
+        194,
+        152,
+        78.4
+      ],
+      [
+        "ENGL",
+        "English & Writing",
+        5,
+        168,
+        147,
+        87.5
+      ],
+      [
+        "PHYS",
+        "Physics",
+        4,
+        150,
+        111,
+        74.0
+      ]
+    ]
+  },
+  "Q5": {
+    "title": "Waitlist pressure",
+    "question": "Which sections have the longest waitlists?",
+    "sql": "SELECT c.code, c.title, o.section_no, u.full_name AS instructor,\n       COUNT(e.id) AS waiting, o.capacity, o.enrolled_count\nFROM offerings o\nJOIN courses c ON c.id = o.course_id\nJOIN users u   ON u.id = o.instructor_id\nLEFT JOIN enrollments e ON e.offering_id = o.id AND e.status = 'waitlisted'\nWHERE o.term_id = ?\nGROUP BY o.id HAVING waiting > 0\nORDER BY waiting DESC, c.code LIMIT 10",
+    "params": [
+      4
+    ],
+    "row_count": 4,
+    "columns": [
+      "code",
+      "title",
+      "section_no",
+      "instructor",
+      "waiting",
+      "capacity",
+      "enrolled_count"
+    ],
+    "rows": [
+      [
+        "CS 4120",
+        "Computer Graphics",
+        2,
+        "Omar Haddad",
+        5,
+        24,
+        24
+      ],
+      [
+        "STAT 3310",
+        "Regression Models",
+        1,
+        "Freya Alvarez",
+        4,
+        33,
+        33
+      ],
+      [
+        "ENGL 1110",
+        "Academic Writing",
+        3,
+        "Clara Whitfield",
+        2,
+        38,
+        38
+      ],
+      [
+        "STAT 3200",
+        "Experimental Design",
+        3,
+        "Samuel Reed",
+        2,
+        41,
+        41
+      ]
+    ]
+  },
+  "Q6": {
+    "title": "Instructor workload",
+    "question": "How many sections and enrolled students does each instructor carry?",
+    "sql": "SELECT u.full_name, u.email, COUNT(*) AS sections,\n       SUM(o.enrolled_count) AS students,\n       ROUND(100.0 * SUM(o.enrolled_count) / SUM(o.capacity), 1) AS fill_pct\nFROM users u\nJOIN offerings o ON o.instructor_id = u.id\nWHERE o.term_id = ?\nGROUP BY u.id ORDER BY students DESC LIMIT 12",
+    "params": [
+      4
+    ],
+    "row_count": 12,
+    "columns": [
+      "full_name",
+      "email",
+      "sections",
+      "students",
+      "fill_pct"
+    ],
+    "rows": [
+      [
+        "Amara Okafor",
+        "a.okafor@northfield.edu",
+        4,
+        146,
+        81.1
+      ],
+      [
+        "Aiko Tanaka",
+        "a.tanaka@northfield.edu",
+        3,
+        110,
+        80.3
+      ],
+      [
+        "Omar Haddad",
+        "o.haddad@northfield.edu",
+        3,
+        105,
+        90.5
+      ],
+      [
+        "Aisha Fischer",
+        "aisha.fischer@northfield.edu",
+        2,
+        90,
+        81.8
+      ],
+      [
+        "Anika Costa",
+        "anika.costa@northfield.edu",
+        2,
+        88,
+        92.6
+      ]
+    ]
+  },
+  "Q7": {
+    "title": "Enrollment audit trail",
+    "question": "What happened to enrollment #1, and in what order?",
+    "sql": "SELECT a.id, a.action, a.actor_id, a.created_at,\n       json_extract(a.detail, '$.origin') AS origin\nFROM audit_events a\nWHERE a.entity = 'enrollment' AND a.entity_id = ?\nORDER BY a.created_at DESC, a.id DESC LIMIT 20",
+    "params": [
+      8362
+    ],
+    "row_count": 5,
+    "columns": [
+      "id",
+      "action",
+      "actor_id",
+      "created_at",
+      "origin"
+    ],
+    "rows": [
+      [
+        5,
+        "waitlist",
+        62,
+        "2026-11-24T09:42:00",
+        "seed-demo"
+      ],
+      [
+        4,
+        "drop",
+        62,
+        "2026-11-23T08:45:00",
+        "seed-demo"
+      ],
+      [
+        3,
+        "waitlist",
+        62,
+        "2026-11-22T10:11:00",
+        "seed-demo"
+      ],
+      [
+        2,
+        "drop",
+        62,
+        "2026-11-19T16:20:00",
+        "seed-demo"
+      ],
+      [
+        1,
+        "enroll",
+        62,
+        "2026-11-18T09:04:00",
+        "seed-demo"
+      ]
+    ]
+  },
+  "Q8": {
+    "title": "Student active enrollment lookup",
+    "question": "Which sections are active for Maya Chen, and how many credits do they represent?",
+    "sql": "SELECT e.status, c.code, c.title, c.credits\nFROM enrollments e\nJOIN offerings o ON o.id = e.offering_id\nJOIN courses c   ON c.id = o.course_id\nWHERE e.student_id = ? AND o.term_id = ?\n  AND e.status IN ('enrolled', 'waitlisted')\nORDER BY c.code",
+    "params": [
+      62,
+      4
+    ],
+    "row_count": 5,
+    "columns": [
+      "status",
+      "code",
+      "title",
+      "credits"
+    ],
+    "rows": [
+      [
+        "enrolled",
+        "CS 3140",
+        "Database Systems",
+        4
+      ],
+      [
+        "enrolled",
+        "CS 3410",
+        "Operating Systems",
+        4
+      ],
+      [
+        "waitlisted",
+        "CS 4120",
+        "Computer Graphics",
+        4
+      ],
+      [
+        "enrolled",
+        "DS 3010",
+        "Applied Machine Learning",
+        3
+      ],
+      [
+        "enrolled",
+        "ENGL 2210",
+        "Technical Writing",
+        3
+      ]
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+# Generated data
+data/*.db
+data/*.db-wal
+data/*.db-shm
+*.db-journal
+
+# Local tooling
+tmp/
+ref/
+ref-style/
+.vendor/
+tmp-script-profile*/
+tmp-demo-profile*/
+tmp-demo-shot*/
+demo-pages/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Transient report artifacts
+docs/benchmarks-small.json
+docs/tmp-q34.json

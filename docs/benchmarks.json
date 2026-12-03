@@ -1,0 +1,1127 @@
+{
+  "generated_at": "2026-12-01T14:07:51.501145+00:00",
+  "environment": {
+    "sqlite": "3.53.1",
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "protocol": "1 warm-up + 5 timed runs; median reported; automatic_index=OFF"
+  },
+  "scales": {
+    "small": {
+      "indexed_db": "data\\courseflow.db",
+      "noindex_db": "data\\courseflow-noidx.db",
+      "rows": 8361,
+      "total_rows": 10563,
+      "queries": {
+        "Q1": {
+          "label": "Student weekly schedule",
+          "indexed": {
+            "median_ms": 0.032,
+            "mean_ms": 0.032,
+            "min_ms": 0.027,
+            "max_ms": 0.039,
+            "samples_ms": [
+              0.032,
+              0.032,
+              0.027,
+              0.039,
+              0.028
+            ],
+            "rows": 9,
+            "plan": [
+              "SEARCH e USING COVERING INDEX idx_enrollments_student_status (student_id=? AND status=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH m USING COVERING INDEX idx_meetings_offering_day (offering_id=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.071,
+            "mean_ms": 0.072,
+            "min_ms": 0.071,
+            "max_ms": 0.077,
+            "samples_ms": [
+              0.077,
+              0.071,
+              0.071,
+              0.072,
+              0.071
+            ],
+            "rows": 9,
+            "plan": [
+              "SCAN m",
+              "BLOOM FILTER ON o (id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH e USING INDEX sqlite_autoindex_enrollments_1 (student_id=? AND offering_id=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 2.22
+        },
+        "Q2": {
+          "label": "Department catalog page + live waitlist",
+          "indexed": {
+            "median_ms": 0.059,
+            "mean_ms": 0.061,
+            "min_ms": 0.053,
+            "max_ms": 0.076,
+            "samples_ms": [
+              0.076,
+              0.063,
+              0.059,
+              0.055,
+              0.053
+            ],
+            "rows": 15,
+            "plan": [
+              "SEARCH c USING INDEX idx_courses_dept_code (department_id=?)",
+              "SEARCH o USING INDEX idx_offerings_term_status (term_id=? AND status=? AND course_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "CORRELATED SCALAR SUBQUERY 1",
+              "SEARCH e USING COVERING INDEX idx_enrollments_offering_status (offering_id=? AND status=?)",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 5.524,
+            "mean_ms": 5.792,
+            "min_ms": 5.092,
+            "max_ms": 6.899,
+            "samples_ms": [
+              5.184,
+              5.524,
+              6.26,
+              5.092,
+              6.899
+            ],
+            "rows": 15,
+            "plan": [
+              "SCAN c USING INDEX sqlite_autoindex_courses_1",
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=? AND course_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "CORRELATED SCALAR SUBQUERY 1",
+              "SCAN e"
+            ]
+          },
+          "speedup": 93.63
+        },
+        "Q3": {
+          "label": "Registration velocity by day",
+          "indexed": {
+            "median_ms": 1.609,
+            "mean_ms": 1.59,
+            "min_ms": 1.426,
+            "max_ms": 1.827,
+            "samples_ms": [
+              1.426,
+              1.615,
+              1.609,
+              1.827,
+              1.472
+            ],
+            "rows": 15,
+            "plan": [
+              "SEARCH o USING COVERING INDEX idx_offerings_term_status (term_id=?)",
+              "SEARCH e USING COVERING INDEX idx_enrollments_offering_status (offering_id=? AND status=? AND requested_at>?)",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 1.816,
+            "mean_ms": 1.849,
+            "min_ms": 1.502,
+            "max_ms": 2.353,
+            "samples_ms": [
+              1.606,
+              1.502,
+              1.816,
+              1.968,
+              2.353
+            ],
+            "rows": 15,
+            "plan": [
+              "SCAN e",
+              "BLOOM FILTER ON o (id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ]
+          },
+          "speedup": 1.13
+        },
+        "Q4": {
+          "label": "Department demand / fill rate",
+          "indexed": {
+            "median_ms": 1.834,
+            "mean_ms": 1.818,
+            "min_ms": 1.57,
+            "max_ms": 1.985,
+            "samples_ms": [
+              1.93,
+              1.774,
+              1.57,
+              1.985,
+              1.834
+            ],
+            "rows": 8,
+            "plan": [
+              "MATERIALIZE load",
+              "SCAN enrollments USING COVERING INDEX idx_enrollments_offering_status",
+              "SCAN d",
+              "SEARCH c USING COVERING INDEX idx_courses_dept_code (department_id=?)",
+              "SEARCH o USING INDEX idx_offerings_course_term (course_id=? AND term_id=?)",
+              "SCAN l LEFT-JOIN",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 2.676,
+            "mean_ms": 2.535,
+            "min_ms": 1.697,
+            "max_ms": 3.24,
+            "samples_ms": [
+              2.676,
+              3.24,
+              3.103,
+              1.96,
+              1.697
+            ],
+            "rows": 8,
+            "plan": [
+              "MATERIALIZE load",
+              "SCAN enrollments",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH d USING INTEGER PRIMARY KEY (rowid=?)",
+              "SCAN l LEFT-JOIN",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 1.46
+        },
+        "Q5": {
+          "label": "Waitlist pressure (partial index)",
+          "indexed": {
+            "median_ms": 0.027,
+            "mean_ms": 0.029,
+            "min_ms": 0.025,
+            "max_ms": 0.037,
+            "samples_ms": [
+              0.037,
+              0.027,
+              0.026,
+              0.025,
+              0.03
+            ],
+            "rows": 4,
+            "plan": [
+              "SCAN e USING COVERING INDEX idx_enrollments_waitlist",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.62,
+            "mean_ms": 0.632,
+            "min_ms": 0.483,
+            "max_ms": 0.8,
+            "samples_ms": [
+              0.483,
+              0.712,
+              0.8,
+              0.62,
+              0.544
+            ],
+            "rows": 4,
+            "plan": [
+              "SCAN e",
+              "BLOOM FILTER ON o (id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 22.96
+        },
+        "Q6": {
+          "label": "Instructor workload",
+          "indexed": {
+            "median_ms": 0.076,
+            "mean_ms": 0.088,
+            "min_ms": 0.076,
+            "max_ms": 0.125,
+            "samples_ms": [
+              0.125,
+              0.084,
+              0.076,
+              0.076,
+              0.076
+            ],
+            "rows": 12,
+            "plan": [
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.168,
+            "mean_ms": 0.177,
+            "min_ms": 0.115,
+            "max_ms": 0.24,
+            "samples_ms": [
+              0.115,
+              0.24,
+              0.198,
+              0.168,
+              0.165
+            ],
+            "rows": 12,
+            "plan": [
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 2.21
+        },
+        "Q7": {
+          "label": "Enrollment audit trail",
+          "indexed": {
+            "median_ms": 0.013,
+            "mean_ms": 0.013,
+            "min_ms": 0.012,
+            "max_ms": 0.016,
+            "samples_ms": [
+              0.016,
+              0.014,
+              0.013,
+              0.012,
+              0.012
+            ],
+            "rows": 1,
+            "plan": [
+              "SEARCH a USING INDEX idx_audit_entity (entity=? AND entity_id=?)",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.07,
+            "mean_ms": 0.071,
+            "min_ms": 0.068,
+            "max_ms": 0.073,
+            "samples_ms": [
+              0.073,
+              0.07,
+              0.072,
+              0.068,
+              0.069
+            ],
+            "rows": 1,
+            "plan": [
+              "SCAN a",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 5.38
+        },
+        "Q8": {
+          "label": "Student active enrollment lookup",
+          "indexed": {
+            "median_ms": 0.029,
+            "mean_ms": 0.03,
+            "min_ms": 0.022,
+            "max_ms": 0.041,
+            "samples_ms": [
+              0.041,
+              0.029,
+              0.022,
+              0.027,
+              0.034
+            ],
+            "rows": 5,
+            "plan": [
+              "SEARCH e USING COVERING INDEX idx_enrollments_student_status (student_id=? AND status=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.02,
+            "mean_ms": 0.02,
+            "min_ms": 0.019,
+            "max_ms": 0.021,
+            "samples_ms": [
+              0.021,
+              0.02,
+              0.021,
+              0.02,
+              0.019
+            ],
+            "rows": 5,
+            "plan": [
+              "SEARCH e USING INDEX sqlite_autoindex_enrollments_1 (student_id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 0.69
+        }
+      }
+    },
+    "medium": {
+      "indexed_db": "data\\bench_medium.db",
+      "noindex_db": "data\\bench_medium_noidx.db",
+      "rows": 84684,
+      "total_rows": 103445,
+      "queries": {
+        "Q1": {
+          "label": "Student weekly schedule",
+          "indexed": {
+            "median_ms": 0.059,
+            "mean_ms": 0.062,
+            "min_ms": 0.057,
+            "max_ms": 0.075,
+            "samples_ms": [
+              0.075,
+              0.059,
+              0.059,
+              0.057,
+              0.06
+            ],
+            "rows": 9,
+            "plan": [
+              "SEARCH e USING COVERING INDEX idx_enrollments_student_status (student_id=? AND status=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH m USING COVERING INDEX idx_meetings_offering_day (offering_id=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.178,
+            "mean_ms": 0.19,
+            "min_ms": 0.174,
+            "max_ms": 0.225,
+            "samples_ms": [
+              0.198,
+              0.178,
+              0.174,
+              0.225,
+              0.175
+            ],
+            "rows": 9,
+            "plan": [
+              "SCAN m",
+              "BLOOM FILTER ON o (id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH e USING INDEX sqlite_autoindex_enrollments_1 (student_id=? AND offering_id=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 3.02
+        },
+        "Q2": {
+          "label": "Department catalog page + live waitlist",
+          "indexed": {
+            "median_ms": 0.061,
+            "mean_ms": 0.073,
+            "min_ms": 0.053,
+            "max_ms": 0.123,
+            "samples_ms": [
+              0.071,
+              0.061,
+              0.054,
+              0.053,
+              0.123
+            ],
+            "rows": 15,
+            "plan": [
+              "SEARCH c USING INDEX idx_courses_dept_code (department_id=?)",
+              "SEARCH o USING INDEX idx_offerings_term_status (term_id=? AND status=? AND course_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "CORRELATED SCALAR SUBQUERY 1",
+              "SEARCH e USING COVERING INDEX idx_enrollments_offering_status (offering_id=? AND status=?)",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 27.408,
+            "mean_ms": 27.525,
+            "min_ms": 25.767,
+            "max_ms": 29.384,
+            "samples_ms": [
+              28.262,
+              29.384,
+              26.807,
+              27.408,
+              25.767
+            ],
+            "rows": 15,
+            "plan": [
+              "SCAN c USING INDEX sqlite_autoindex_courses_1",
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=? AND course_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "CORRELATED SCALAR SUBQUERY 1",
+              "SEARCH e USING INDEX sqlite_autoindex_enrollments_1 (ANY(student_id) AND offering_id=?)"
+            ]
+          },
+          "speedup": 449.31
+        },
+        "Q3": {
+          "label": "Registration velocity by day",
+          "indexed": {
+            "median_ms": 0.829,
+            "mean_ms": 0.846,
+            "min_ms": 0.801,
+            "max_ms": 0.938,
+            "samples_ms": [
+              0.829,
+              0.938,
+              0.844,
+              0.817,
+              0.801
+            ],
+            "rows": 15,
+            "plan": [
+              "SEARCH o USING COVERING INDEX sqlite_autoindex_offerings_1 (term_id=?)",
+              "SEARCH e USING COVERING INDEX idx_enrollments_offering_status (offering_id=? AND status=? AND requested_at>?)",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 5.169,
+            "mean_ms": 5.343,
+            "min_ms": 4.8,
+            "max_ms": 5.88,
+            "samples_ms": [
+              5.88,
+              5.035,
+              5.83,
+              5.169,
+              4.8
+            ],
+            "rows": 15,
+            "plan": [
+              "SCAN e",
+              "BLOOM FILTER ON o (id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ]
+          },
+          "speedup": 6.24
+        },
+        "Q4": {
+          "label": "Department demand / fill rate",
+          "indexed": {
+            "median_ms": 8.139,
+            "mean_ms": 8.613,
+            "min_ms": 7.287,
+            "max_ms": 10.321,
+            "samples_ms": [
+              7.287,
+              8.139,
+              9.585,
+              10.321,
+              7.731
+            ],
+            "rows": 8,
+            "plan": [
+              "MATERIALIZE load",
+              "SCAN enrollments USING COVERING INDEX idx_enrollments_offering_status",
+              "SCAN d",
+              "SEARCH c USING COVERING INDEX idx_courses_dept_code (department_id=?)",
+              "SEARCH o USING INDEX idx_offerings_course_term (course_id=? AND term_id=?)",
+              "SCAN l LEFT-JOIN",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 22.459,
+            "mean_ms": 22.002,
+            "min_ms": 18.543,
+            "max_ms": 24.941,
+            "samples_ms": [
+              22.641,
+              18.543,
+              22.459,
+              24.941,
+              21.425
+            ],
+            "rows": 8,
+            "plan": [
+              "MATERIALIZE load",
+              "SCAN enrollments",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "SCAN d",
+              "SCAN c",
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=? AND course_id=?)",
+              "SCAN l LEFT-JOIN",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 2.76
+        },
+        "Q5": {
+          "label": "Waitlist pressure (partial index)",
+          "indexed": {
+            "median_ms": 0.022,
+            "mean_ms": 0.023,
+            "min_ms": 0.021,
+            "max_ms": 0.027,
+            "samples_ms": [
+              0.027,
+              0.022,
+              0.022,
+              0.021,
+              0.022
+            ],
+            "rows": 4,
+            "plan": [
+              "SCAN e USING COVERING INDEX idx_enrollments_waitlist",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 4.022,
+            "mean_ms": 4.066,
+            "min_ms": 3.833,
+            "max_ms": 4.311,
+            "samples_ms": [
+              4.022,
+              3.833,
+              4.241,
+              4.311,
+              3.923
+            ],
+            "rows": 4,
+            "plan": [
+              "SCAN e",
+              "BLOOM FILTER ON o (id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 182.82
+        },
+        "Q6": {
+          "label": "Instructor workload",
+          "indexed": {
+            "median_ms": 0.066,
+            "mean_ms": 0.068,
+            "min_ms": 0.065,
+            "max_ms": 0.074,
+            "samples_ms": [
+              0.074,
+              0.068,
+              0.066,
+              0.066,
+              0.065
+            ],
+            "rows": 12,
+            "plan": [
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.068,
+            "mean_ms": 0.071,
+            "min_ms": 0.065,
+            "max_ms": 0.078,
+            "samples_ms": [
+              0.068,
+              0.078,
+              0.068,
+              0.065,
+              0.078
+            ],
+            "rows": 12,
+            "plan": [
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 1.03
+        },
+        "Q7": {
+          "label": "Enrollment audit trail",
+          "indexed": {
+            "median_ms": 0.016,
+            "mean_ms": 0.016,
+            "min_ms": 0.013,
+            "max_ms": 0.019,
+            "samples_ms": [
+              0.019,
+              0.016,
+              0.014,
+              0.013,
+              0.016
+            ],
+            "rows": 1,
+            "plan": [
+              "SEARCH a USING INDEX idx_audit_entity (entity=? AND entity_id=?)",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.774,
+            "mean_ms": 0.844,
+            "min_ms": 0.732,
+            "max_ms": 1.171,
+            "samples_ms": [
+              0.809,
+              0.774,
+              0.736,
+              0.732,
+              1.171
+            ],
+            "rows": 1,
+            "plan": [
+              "SCAN a",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 48.38
+        },
+        "Q8": {
+          "label": "Student active enrollment lookup",
+          "indexed": {
+            "median_ms": 0.032,
+            "mean_ms": 0.033,
+            "min_ms": 0.027,
+            "max_ms": 0.039,
+            "samples_ms": [
+              0.039,
+              0.036,
+              0.032,
+              0.03,
+              0.027
+            ],
+            "rows": 5,
+            "plan": [
+              "SEARCH e USING COVERING INDEX idx_enrollments_student_status (student_id=? AND status=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.027,
+            "mean_ms": 0.028,
+            "min_ms": 0.026,
+            "max_ms": 0.031,
+            "samples_ms": [
+              0.031,
+              0.029,
+              0.026,
+              0.026,
+              0.027
+            ],
+            "rows": 5,
+            "plan": [
+              "SEARCH e USING INDEX sqlite_autoindex_enrollments_1 (student_id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 0.84
+        }
+      }
+    },
+    "large": {
+      "indexed_db": "data\\bench_large.db",
+      "noindex_db": "data\\bench_large_noidx.db",
+      "rows": 337737,
+      "total_rows": 411974,
+      "queries": {
+        "Q1": {
+          "label": "Student weekly schedule",
+          "indexed": {
+            "median_ms": 0.031,
+            "mean_ms": 0.029,
+            "min_ms": 0.025,
+            "max_ms": 0.032,
+            "samples_ms": [
+              0.031,
+              0.027,
+              0.031,
+              0.032,
+              0.025
+            ],
+            "rows": 9,
+            "plan": [
+              "SEARCH e USING COVERING INDEX idx_enrollments_student_status (student_id=? AND status=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH m USING COVERING INDEX idx_meetings_offering_day (offering_id=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.541,
+            "mean_ms": 0.549,
+            "min_ms": 0.5,
+            "max_ms": 0.634,
+            "samples_ms": [
+              0.634,
+              0.525,
+              0.5,
+              0.542,
+              0.541
+            ],
+            "rows": 9,
+            "plan": [
+              "SCAN m",
+              "BLOOM FILTER ON o (id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH e USING INDEX sqlite_autoindex_enrollments_1 (student_id=? AND offering_id=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 17.45
+        },
+        "Q2": {
+          "label": "Department catalog page + live waitlist",
+          "indexed": {
+            "median_ms": 0.055,
+            "mean_ms": 0.057,
+            "min_ms": 0.053,
+            "max_ms": 0.063,
+            "samples_ms": [
+              0.063,
+              0.057,
+              0.055,
+              0.053,
+              0.054
+            ],
+            "rows": 15,
+            "plan": [
+              "SEARCH c USING INDEX idx_courses_dept_code (department_id=?)",
+              "SEARCH o USING INDEX idx_offerings_term_status (term_id=? AND status=? AND course_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "CORRELATED SCALAR SUBQUERY 1",
+              "SEARCH e USING COVERING INDEX idx_enrollments_offering_status (offering_id=? AND status=?)",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 113.297,
+            "mean_ms": 111.67,
+            "min_ms": 107.424,
+            "max_ms": 115.95,
+            "samples_ms": [
+              113.466,
+              113.297,
+              115.95,
+              107.424,
+              108.214
+            ],
+            "rows": 15,
+            "plan": [
+              "SCAN c USING INDEX sqlite_autoindex_courses_1",
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=? AND course_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "CORRELATED SCALAR SUBQUERY 1",
+              "SEARCH e USING INDEX sqlite_autoindex_enrollments_1 (ANY(student_id) AND offering_id=?)"
+            ]
+          },
+          "speedup": 2059.95
+        },
+        "Q3": {
+          "label": "Registration velocity by day",
+          "indexed": {
+            "median_ms": 0.789,
+            "mean_ms": 0.861,
+            "min_ms": 0.756,
+            "max_ms": 1.125,
+            "samples_ms": [
+              1.125,
+              0.86,
+              0.789,
+              0.773,
+              0.756
+            ],
+            "rows": 15,
+            "plan": [
+              "SEARCH o USING COVERING INDEX sqlite_autoindex_offerings_1 (term_id=?)",
+              "SEARCH e USING COVERING INDEX idx_enrollments_offering_status (offering_id=? AND status=? AND requested_at>?)",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 18.575,
+            "mean_ms": 19.176,
+            "min_ms": 18.127,
+            "max_ms": 21.239,
+            "samples_ms": [
+              18.575,
+              19.38,
+              18.127,
+              18.558,
+              21.239
+            ],
+            "rows": 15,
+            "plan": [
+              "SCAN e",
+              "BLOOM FILTER ON o (id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY"
+            ]
+          },
+          "speedup": 23.54
+        },
+        "Q4": {
+          "label": "Department demand / fill rate",
+          "indexed": {
+            "median_ms": 32.27,
+            "mean_ms": 32.397,
+            "min_ms": 30.815,
+            "max_ms": 34.353,
+            "samples_ms": [
+              34.353,
+              30.815,
+              31.79,
+              32.27,
+              32.758
+            ],
+            "rows": 8,
+            "plan": [
+              "MATERIALIZE load",
+              "SCAN enrollments USING COVERING INDEX idx_enrollments_offering_status",
+              "SCAN d",
+              "SEARCH c USING COVERING INDEX idx_courses_dept_code (department_id=?)",
+              "SEARCH o USING INDEX idx_offerings_course_term (course_id=? AND term_id=?)",
+              "SCAN l LEFT-JOIN",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 91.44,
+            "mean_ms": 90.445,
+            "min_ms": 85.857,
+            "max_ms": 94.66,
+            "samples_ms": [
+              94.66,
+              87.445,
+              85.857,
+              91.44,
+              92.825
+            ],
+            "rows": 8,
+            "plan": [
+              "MATERIALIZE load",
+              "SCAN enrollments",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "SCAN d",
+              "SCAN c",
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=? AND course_id=?)",
+              "SCAN l LEFT-JOIN",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 2.83
+        },
+        "Q5": {
+          "label": "Waitlist pressure (partial index)",
+          "indexed": {
+            "median_ms": 0.026,
+            "mean_ms": 0.03,
+            "min_ms": 0.024,
+            "max_ms": 0.042,
+            "samples_ms": [
+              0.042,
+              0.031,
+              0.026,
+              0.025,
+              0.024
+            ],
+            "rows": 5,
+            "plan": [
+              "SCAN e USING COVERING INDEX idx_enrollments_waitlist",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 16.879,
+            "mean_ms": 17.291,
+            "min_ms": 16.172,
+            "max_ms": 19.674,
+            "samples_ms": [
+              19.674,
+              16.23,
+              17.5,
+              16.172,
+              16.879
+            ],
+            "rows": 5,
+            "plan": [
+              "SCAN e",
+              "BLOOM FILTER ON o (id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 649.19
+        },
+        "Q6": {
+          "label": "Instructor workload",
+          "indexed": {
+            "median_ms": 0.076,
+            "mean_ms": 0.078,
+            "min_ms": 0.075,
+            "max_ms": 0.086,
+            "samples_ms": [
+              0.086,
+              0.078,
+              0.076,
+              0.075,
+              0.075
+            ],
+            "rows": 12,
+            "plan": [
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.076,
+            "mean_ms": 0.105,
+            "min_ms": 0.074,
+            "max_ms": 0.198,
+            "samples_ms": [
+              0.074,
+              0.076,
+              0.198,
+              0.103,
+              0.076
+            ],
+            "rows": 12,
+            "plan": [
+              "SEARCH o USING INDEX sqlite_autoindex_offerings_1 (term_id=?)",
+              "SEARCH u USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 1.0
+        },
+        "Q7": {
+          "label": "Enrollment audit trail",
+          "indexed": {
+            "median_ms": 0.011,
+            "mean_ms": 0.012,
+            "min_ms": 0.011,
+            "max_ms": 0.016,
+            "samples_ms": [
+              0.016,
+              0.012,
+              0.011,
+              0.011,
+              0.011
+            ],
+            "rows": 1,
+            "plan": [
+              "SEARCH a USING INDEX idx_audit_entity (entity=? AND entity_id=?)",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 3.184,
+            "mean_ms": 3.16,
+            "min_ms": 2.949,
+            "max_ms": 3.328,
+            "samples_ms": [
+              3.31,
+              3.031,
+              3.184,
+              2.949,
+              3.328
+            ],
+            "rows": 1,
+            "plan": [
+              "SCAN a",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 289.45
+        },
+        "Q8": {
+          "label": "Student active enrollment lookup",
+          "indexed": {
+            "median_ms": 0.04,
+            "mean_ms": 0.042,
+            "min_ms": 0.039,
+            "max_ms": 0.046,
+            "samples_ms": [
+              0.046,
+              0.045,
+              0.04,
+              0.039,
+              0.039
+            ],
+            "rows": 5,
+            "plan": [
+              "SEARCH e USING COVERING INDEX idx_enrollments_student_status (student_id=? AND status=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "no_index": {
+            "median_ms": 0.017,
+            "mean_ms": 0.018,
+            "min_ms": 0.016,
+            "max_ms": 0.022,
+            "samples_ms": [
+              0.022,
+              0.018,
+              0.017,
+              0.016,
+              0.016
+            ],
+            "rows": 5,
+            "plan": [
+              "SEARCH e USING INDEX sqlite_autoindex_enrollments_1 (student_id=?)",
+              "SEARCH o USING INTEGER PRIMARY KEY (rowid=?)",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "speedup": 0.43
+        }
+      }
+    }
+  }
+}

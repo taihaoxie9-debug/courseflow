@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1500px; height: 980px; overflow: hidden; background: #f6f8f4;
+    font-family: "Segoe UI", "Aptos", Arial, sans-serif; color: #12211f;
+  }
+  .canvas { position: relative; width: 1500px; height: 980px; padding: 28px 40px; }
+  h1 { font-family: Georgia, serif; font-size: 28px; font-weight: 500; letter-spacing: -.5px; margin: 0 0 2px; color: #123c36; }
+  .sub { font-size: 11.5px; color: #6b7a75; margin: 0 0 8px; }
+  .legend { position: absolute; right: 40px; top: 33px; display: flex; gap: 14px; font-size: 9px; color: #6b7a75; align-items: center; }
+  .legend b { font-weight: 700; color: #1b332d; }
+  .key { display: inline-block; font-size: 7.5px; font-weight: 800; letter-spacing: .05em; padding: 1px 4px; border-radius: 3px; margin-right: 4px; vertical-align: 1px; }
+  .pk { background: #fdf0da; color: #8a5717; }
+  .fk { background: #e9effa; color: #2f4f7d; }
+  .uq { background: #edf1ec; color: #5c6c66; }
+  .wires { position: absolute; left: 0; top: 0; width: 1500px; height: 980px; z-index: 0; }
+  .entity {
+    position: absolute; z-index: 1; background: #fff; border: 1px solid #d7e1da;
+    border-radius: 10px; box-shadow: 0 8px 22px rgba(16, 45, 38, .06); overflow: hidden;
+  }
+  .entity-head { background: #0b3d3a; color: #fff; padding: 7px 10px 6px; display: flex; align-items: baseline; gap: 7px; }
+  .entity-head b { font-family: "Cascadia Code", Consolas, monospace; font-size: 11.5px; font-weight: 700; letter-spacing: -.2px; }
+  .entity-head span { font-size: 7.5px; letter-spacing: .12em; text-transform: uppercase; color: #8ecfc1; margin-left: auto; }
+  .rows { padding: 5px 8px 7px; }
+  .row { display: flex; align-items: center; gap: 3px; font-size: 9px; line-height: 1.65; color: #3d504a; white-space: nowrap; }
+  .row .name { font-family: "Cascadia Code", Consolas, monospace; font-size: 8.6px; color: #1b332d; }
+  .row .type { margin-left: auto; font-size: 7.8px; color: #93a19c; }
+  .row .arrow { color: #7d9a90; font-size: 8px; }
+  .read-model { position: absolute; z-index: 1; background: #fbfcfa; border: 1px dashed #b9cec5; border-radius: 10px; padding: 11px 13px; }
+  .read-model b { display: block; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: #0f766e; margin-bottom: 5px; }
+  .read-model .rm { display: flex; justify-content: space-between; font-size: 9px; color: #4b5e57; line-height: 1.7; }
+  .read-model .rm span:last-child { color: #0f766e; font-weight: 700; }
+  .foot { position: absolute; left: 40px; right: 40px; bottom: 22px; display: flex; align-items: center; gap: 18px; font-size: 9px; color: #7a8984; }
+  .foot b { color: #1b332d; }
+  .foot .swatch { width: 22px; height: 2px; background: #8aa79c; display: inline-block; vertical-align: 2px; }
+  .foot .dash { width: 22px; height: 0; border-top: 1px dashed #8aa79c; display: inline-block; vertical-align: 2px; }
+  .wire-label { font-size: 8px; fill: #4a6a60; font-weight: 700; }
+  .note { font-size: 8.5px; fill: #7a8984; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <h1>CourseFlow entity–relationship model</h1>
+  <p class="sub">Ten STRICT relations, explicit referential actions, and an enrollment ledger that is reconciled to the seat counter.</p>
+  <div class="legend">
+    <span><span class="key pk">PK</span>primary key</span>
+    <span><span class="key fk">FK</span>foreign key</span>
+    <span><span class="key uq">UQ</span>unique</span>
+  </div>
+
+  <svg class="wires" viewBox="0 0 1500 980">
+    <defs>
+      <marker id="warrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#8aa79c"></path>
+      </marker>
+    </defs>
+    <path d="M 155 200 L 155 250" stroke="#8aa79c" stroke-width="1.4" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 270 145 L 520 145" stroke="#8aa79c" stroke-width="1.4" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 600 250 L 600 300" stroke="#8aa79c" stroke-width="1.4" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 800 250 L 870 250 L 870 480 L 840 480" stroke="#8aa79c" stroke-width="1.4" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 1120 160 L 1000 160 L 1000 520 L 840 520" stroke="#8aa79c" stroke-width="1.4" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 670 680 L 670 730" stroke="#8aa79c" stroke-width="1.4" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 840 600 L 940 600 L 940 420 L 1040 420" stroke="#8aa79c" stroke-width="1.4" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 310 385 L 430 385 L 430 555 L 520 555" stroke="#8aa79c" stroke-width="1.4" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 310 300 L 350 300 L 350 270 L 1260 270 L 1260 320" stroke="#b07a35" stroke-width="1.2" stroke-dasharray="4 3" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 120 450 L 120 530" stroke="#8aa79c" stroke-width="1.2" fill="none" marker-end="url(#warrow)"></path>
+    <path d="M 40 410 L 20 410 L 20 740 L 40 740" stroke="#8aa79c" stroke-width="1.2" fill="none" marker-end="url(#warrow)"></path>
+
+    <text class="wire-label" x="163" y="216">1</text><text class="wire-label" x="163" y="244">N</text>
+    <text class="wire-label" x="292" y="138">1</text><text class="wire-label" x="500" y="138">N</text>
+    <text class="wire-label" x="608" y="270">1</text><text class="wire-label" x="608" y="294">N</text>
+    <text class="wire-label" x="852" y="292">1 : N</text>
+    <text class="wire-label" x="1006" y="500">1 : N</text>
+    <text class="wire-label" x="678" y="704">1 : N</text>
+    <text class="wire-label" x="918" y="438">1 : N</text>
+    <text class="wire-label" x="438" y="470">instructor</text>
+    <text class="wire-label" x="760" y="262" fill="#a36a28">student_id → users</text>
+    <text class="wire-label" x="126" y="482">user_id</text>
+    <text class="note" x="28" y="418">actor_id</text>
+  </svg>
+
+  <div class="entity" style="left:40px;top:90px;width:230px;height:110px;">
+    <div class="entity-head"><b>departments</b><span>dimension</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">id</span><span class="type">INTEGER</span></div>
+      <div class="row"><span class="key uq">UQ</span><span class="name">code</span><span class="type">TEXT</span></div>
+      <div class="row"><span class="key"></span><span class="name">name</span><span class="type">TEXT</span></div>
+      <div class="row"><span class="key"></span><span class="name">college</span><span class="type">TEXT</span></div>
+    </div>
+  </div>
+
+  <div class="entity" style="left:40px;top:250px;width:270px;height:200px;">
+    <div class="entity-head"><b>users</b><span>identity</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">id</span><span class="type">INTEGER</span></div>
+      <div class="row"><span class="key uq">UQ</span><span class="name">username</span><span class="type">TEXT</span></div>
+      <div class="row"><span class="key"></span><span class="name">role</span><span class="type">student · instructor · admin</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">department_id</span><span class="type">→ departments</span></div>
+      <div class="row"><span class="key uq">UQ</span><span class="name">student_no</span><span class="type">TEXT</span></div>
+      <div class="row"><span class="key"></span><span class="name">password_hash</span><span class="type">PBKDF2</span></div>
+    </div>
+  </div>
+
+  <div class="entity" style="left:40px;top:530px;width:230px;height:105px;">
+    <div class="entity-head"><b>sessions</b><span>auth</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">token</span><span class="type">TEXT</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">user_id</span><span class="type">→ users</span></div>
+      <div class="row"><span class="key"></span><span class="name">expires_at</span><span class="type">TEXT</span></div>
+    </div>
+  </div>
+
+  <div class="entity" style="left:40px;top:690px;width:280px;height:135px;">
+    <div class="entity-head"><b>audit_events</b><span>append-only</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">id</span><span class="type">INTEGER</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">actor_id</span><span class="type">→ users</span></div>
+      <div class="row"><span class="key"></span><span class="name">action</span><span class="type">enroll · drop · promote</span></div>
+      <div class="row"><span class="key"></span><span class="name">entity_id</span><span class="type">INTEGER</span></div>
+      <div class="row"><span class="key"></span><span class="name">detail</span><span class="type">JSON</span></div>
+    </div>
+  </div>
+
+  <div class="entity" style="left:520px;top:90px;width:300px;height:160px;">
+    <div class="entity-head"><b>courses</b><span>catalog</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">id</span><span class="type">INTEGER</span></div>
+      <div class="row"><span class="key uq">UQ</span><span class="name">code</span><span class="type">CS 3140</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">department_id</span><span class="type">→ departments</span></div>
+      <div class="row"><span class="key"></span><span class="name">credits</span><span class="type">CHECK 1–6</span></div>
+      <div class="row"><span class="key"></span><span class="name">level</span><span class="type">1000–5000</span></div>
+    </div>
+  </div>
+
+  <div class="entity" style="left:520px;top:300px;width:280px;height:120px;">
+    <div class="entity-head"><b>prerequisites</b><span>self-reference</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">course_id + prerequisite_id</span><span class="type">composite</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">course_id</span><span class="type">→ courses</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">prerequisite_id</span><span class="type">→ courses</span></div>
+      <div class="row"><span class="key"></span><span class="name">min_grade</span><span class="type">REAL</span></div>
+    </div>
+  </div>
+
+  <div class="entity" style="left:520px;top:480px;width:320px;height:200px;">
+    <div class="entity-head"><b>offerings</b><span>term section</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">id</span><span class="type">INTEGER</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">course_id</span><span class="type">→ courses</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">term_id</span><span class="type">→ terms</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">instructor_id</span><span class="type">→ users</span></div>
+      <div class="row"><span class="key uq">UQ</span><span class="name">term + course + section</span><span class="type">composite</span></div>
+      <div class="row"><span class="key"></span><span class="name">capacity / enrolled_count</span><span class="type">CHECK ≤</span></div>
+    </div>
+  </div>
+
+  <div class="entity" style="left:520px;top:730px;width:300px;height:115px;">
+    <div class="entity-head"><b>offering_meetings</b><span>schedule</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">id</span><span class="type">INTEGER</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">offering_id</span><span class="type">→ offerings</span></div>
+      <div class="row"><span class="key"></span><span class="name">day / start / end</span><span class="type">CHECK</span></div>
+      <div class="row"><span class="key"></span><span class="name">building / room</span><span class="type">TEXT</span></div>
+    </div>
+  </div>
+
+  <div class="entity" style="left:1120px;top:90px;width:240px;height:140px;">
+    <div class="entity-head"><b>terms</b><span>calendar</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">id</span><span class="type">INTEGER</span></div>
+      <div class="row"><span class="key uq">UQ</span><span class="name">code</span><span class="type">2027-SP</span></div>
+      <div class="row"><span class="key"></span><span class="name">status</span><span class="type">registration · active</span></div>
+      <div class="row"><span class="key"></span><span class="name">registration window</span><span class="type">CHECK ordering</span></div>
+    </div>
+  </div>
+
+  <div class="entity" style="left:1040px;top:320px;width:280px;height:190px;">
+    <div class="entity-head"><b>enrollments</b><span>ledger</span></div>
+    <div class="rows">
+      <div class="row"><span class="key pk">PK</span><span class="name">id</span><span class="type">INTEGER</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">student_id</span><span class="type">→ users</span></div>
+      <div class="row"><span class="key fk">FK</span><span class="name">offering_id</span><span class="type">→ offerings</span></div>
+      <div class="row"><span class="key uq">UQ</span><span class="name">student + offering</span><span class="type">one record</span></div>
+      <div class="row"><span class="key"></span><span class="name">status</span><span class="type">enrolled · waitlisted · dropped</span></div>
+      <div class="row"><span class="key"></span><span class="name">final_grade</span><span class="type">CHECK 0–100</span></div>
+    </div>
+  </div>
+
+  <div class="read-model" style="left:1040px;top:570px;width:280px;height:145px;">
+    <b>Read models &amp; guards</b>
+    <div class="rm"><span>v_offering_load</span><span>view</span></div>
+    <div class="rm"><span>v_student_term_load</span><span>view</span></div>
+    <div class="rm"><span>capacity guard trigger</span><span>trigger</span></div>
+    <div class="rm"><span>enrollment audit trigger</span><span>trigger</span></div>
+    <div class="rm"><span>14 composite / partial indexes</span><span>B-tree</span></div>
+  </div>
+
+  <div class="foot">
+    <span><span class="swatch"></span> <b>1 : N</b> foreign-key relationship</span>
+    <span><span class="dash"></span> denormalised / optional path</span>
+    <span><b>ON DELETE</b> CASCADE · RESTRICT · SET NULL declared per edge</span>
+    <span style="margin-left:auto;">CourseFlow · Course 5003</span>
+  </div>
+</div>
+</body>
+</html>
